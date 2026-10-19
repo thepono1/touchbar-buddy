@@ -161,7 +161,7 @@ final class Pikachu: NSView {
 final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
     let tray = Pikachu(frame: NSRect(x: 0, y: 0, width: 36, height: 30))
     let big = Pikachu(frame: NSRect(x: 220, y: 0, width: 160, height: 30)) // referee, between the fighters
-    let arena = BattleView(frame: NSRect(x: 0, y: 0, width: 600, height: 30))
+    let arena = AvengersView(frame: NSRect(x: 0, y: 0, width: 600, height: 30))
     var bar: NSTouchBar!
 
     func touchBar(_ tb: NSTouchBar, makeItemForIdentifier id: NSTouchBarItem.Identifier) -> NSTouchBarItem? {
@@ -200,6 +200,23 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
     @objc func tap() { tray.zap(); open() } // reopens the arena after the ✕ closed it
 }
 
+if CommandLine.arguments.contains("--agents-snap") { // live agents as Avengers, 3 moments
+    let sc: CGFloat = 2, n = 3, a = AvengersView(frame: NSRect(x: 0, y: 0, width: 600, height: 30))
+    a.update((AgentScan.claude() + AgentScan.codex()).sorted { $0.started < $1.started })
+    let img = NSImage(size: NSSize(width: 600 * sc, height: 30 * sc * CGFloat(n)))
+    img.lockFocus(); NSColor.black.setFill(); NSRect(origin: .zero, size: img.size).fill()
+    for i in 0..<n {
+        for _ in 0..<7 { a.clock += 1 / 30 }
+        NSGraphicsContext.saveGraphicsState()
+        let t = NSAffineTransform(); t.translateX(by: 0, yBy: CGFloat(n - 1 - i) * 30 * sc); t.scale(by: sc); t.concat()
+        NSBezierPath(rect: a.bounds).addClip(); a.draw(a.bounds)
+        NSGraphicsContext.restoreGraphicsState()
+    }
+    img.unlockFocus()
+    try? NSBitmapImageRep(data: img.tiffRepresentation!)!.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "/tmp/agents_snap.png"))
+    print(a.agents.map { "\($0.kind) \($0.name) busy=\($0.busy)" }.joined(separator: "\n"))
+    exit(0)
+}
 if CommandLine.arguments.contains("--battle-snap") { // 8 moments of a fight, stacked
     let sc: CGFloat = 2, n = 8, a = BattleView(frame: NSRect(x: 0, y: 0, width: 600, height: 30)); a.layout()
     let img = NSImage(size: NSSize(width: 600 * sc, height: 30 * sc * CGFloat(n)))

@@ -3,13 +3,16 @@ import AppKit
 // Animated Gen 5 battle sprites from Pokemon Showdown (sprites/), personal use only.
 struct Sprite {
     var frames: [CGImage] = [], delay = 0.08
+    init(frames names: [String], delay: Double) { frames = names.flatMap { Sprite($0).frames }; self.delay = delay }
+    var maxWidth: CGFloat { CGFloat(frames.map(\.width).max() ?? 1) }
+    var maxHeight: CGFloat { CGFloat(frames.map(\.height).max() ?? 1) }
     init(_ name: String) {
         let dir = Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("sprites")
         let url = ["gif", "png"].map { dir.appendingPathComponent(name + "." + $0) }.first { FileManager.default.fileExists(atPath: $0.path) }
         guard let url, let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return }
         frames = (0..<CGImageSourceGetCount(src)).compactMap { CGImageSourceCreateImageAtIndex(src, $0, nil) }
         if let p = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [CFString: Any],
-           let g = p[kCGImagePropertyGIFDictionary] as? [CFString: Any], let d = g[kCGImagePropertyGIFDelayTime] as? Double, d > 0 { delay = d }
+           let g = p[kCGImagePropertyGIFDictionary] as? [CFString: Any], let d = g[kCGImagePropertyGIFDelayTime] as? Double, d > 0 { delay = max(d, 0.06) } // some GIFs claim 10 ms frames
     }
     var aspect: CGFloat { frames.first.map { CGFloat($0.width) / CGFloat($0.height) } ?? 1 }
     func frame(at t: Double) -> CGImage? { frames.isEmpty ? nil : frames[Int(t / delay) % frames.count] }
