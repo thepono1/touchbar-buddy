@@ -38,11 +38,12 @@ enum AgentScan {
 }
 
 final class AvengersView: NSView {
-    // The original six. Hawkeye and Black Widow join once their sprites exist in sprites/.
+    // The original six, one matching pixel-art set (MCU Tribute Pack): a 4-frame walk, frame 0 is the standing pose.
     static let roster: [(name: String, sprite: Sprite)] = [
-        ("Iron Man", Sprite("marvel_ironman")), ("Captain America", Sprite("marvel_cap")), ("Thor", Sprite(frames: ["marvel_thor_1", "marvel_thor_2", "marvel_thor_3"], delay: 0.35)),
-        ("Hulk", Sprite("marvel_hulk")), ("Hawkeye", Sprite("marvel_hawkeye")), ("Black Widow", Sprite("marvel_widow")),
-    ].filter { !$0.1.frames.isEmpty }
+        ("Iron Man", "ironman"), ("Captain America", "cap"), ("Thor", "thor"),
+        ("Hulk", "hulk"), ("Hawkeye", "hawkeye"), ("Black Widow", "widow"),
+    ].map { hero, file in (hero, Sprite(frames: (0..<4).map { "mcu_\(file)_\($0)" }, delay: 0.15)) }
+     .filter { !$0.1.frames.isEmpty }
     var agents: [Agent] = [], hero: [String: Int] = [:], clock = 0.0, scanning = false, ticks = 0
 
     func tick() {

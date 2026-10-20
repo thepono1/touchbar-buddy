@@ -202,7 +202,9 @@ final class App: NSObject, NSApplicationDelegate, NSTouchBarDelegate {
 
 if CommandLine.arguments.contains("--agents-snap") { // live agents as Avengers, 3 moments
     let sc: CGFloat = 2, n = 3, a = AvengersView(frame: NSRect(x: 0, y: 0, width: 600, height: 30))
-    a.update((AgentScan.claude() + AgentScan.codex()).sorted { $0.started < $1.started })
+    a.update(CommandLine.arguments.contains("--demo") // six fake sessions, so the whole roster shows
+        ? (0..<6).map { Agent(id: "demo\($0)", kind: $0 == 5 ? "Codex" : "Claude", name: "session-\($0 + 1)", busy: $0 % 3 != 2, started: Double($0)) }
+        : (AgentScan.claude() + AgentScan.codex()).sorted { $0.started < $1.started })
     let img = NSImage(size: NSSize(width: 600 * sc, height: 30 * sc * CGFloat(n)))
     img.lockFocus(); NSColor.black.setFill(); NSRect(origin: .zero, size: img.size).fill()
     for i in 0..<n {
